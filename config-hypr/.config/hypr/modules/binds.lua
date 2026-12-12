@@ -34,6 +34,11 @@ bind(mainMod .. " + O", exec("obsidian"))
 bind("XF86Launch2", exec(menu))
 bind("XF86Calculator", exec("qalculate-gtk"))
 
+-- Sakshi (~/Documents/her): summon a line that fits the time of day / toggle do-not-disturb
+bind(mainMod .. " + Y", exec("~/.local/bin/sakshictl summon --if-idle"))
+bind(mainMod .. " + SHIFT + Y", exec("~/.local/bin/sakshictl dnd toggle"))
+bind(mainMod .. " + ALT + Y", exec("~/.local/bin/sakshictl dock toggle")) -- docked: she stays in the corner
+
 -- Window management
 bind(mainMod .. " + C", hl.dsp.window.close())
 bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
@@ -118,7 +123,7 @@ bind("CTRL + PRINT", exec("~/.config/rice/bin/rice-record toggle region"))
 bind("CTRL + SHIFT + PRINT", exec("~/.config/rice/bin/rice-record toggle screen"))
 
 -- Utilities
-bind("SUPER + SHIFT + V", exec("~/.config/rice/bin/rice-hub clip")) -- Clipboard history (hub tab)
+bind("SUPER + SHIFT + V", exec("~/.config/rice/bin/rice-clip")) -- Clipboard history (hub tab)
 bind("SUPER + W", exec("~/.config/rice/bin/rice-wall")) -- Wallpaper picker
 bind("SUPER + N", exec("~/.config/eww/scripts/qs-ctl toggle")) -- Quick settings (eww)
 bind("SUPER + K", exec("~/.local/bin/omen-kbd-menu")) -- Keyboard lighting menu (omen-kbd)

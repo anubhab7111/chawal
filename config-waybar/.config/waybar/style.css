@@ -179,6 +179,7 @@ window#waybar {
 #backlight,
 #network,
 #bluetooth,
+#tray,
 #custom-gamemode,
 #custom-recording,
 #custom-pacman-update {
@@ -273,6 +274,21 @@ window#waybar {
     @pill_bluetooth_1 0%,
     @pill_bluetooth_2 100%
   );
+}
+
+/* ================================
+   TRAY (Sakshi, WARP, ...)
+   ================================ */
+#tray {
+  background: @crust;
+}
+
+#tray > .passive {
+  -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+  -gtk-icon-effect: highlight;
 }
 
 /* ================================

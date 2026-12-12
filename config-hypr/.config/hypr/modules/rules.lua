@@ -102,6 +102,7 @@ layer("volume-panel", { animation = "slide right" })
 
 layer("qs-panel", { blur = true, ignore_alpha = 0.3, animation = "slide top" })
 layer("qs-scrim", { animation = "fade" })
+layer("sakshi", { no_anim = true }) -- she animates her own slide
 
 layer("gtk-layer-shell", { blur = true })
 layer("selection", { no_anim = true })

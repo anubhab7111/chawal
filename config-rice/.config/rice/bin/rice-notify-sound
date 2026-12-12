@@ -5,6 +5,14 @@
 #
 # Detached on purpose: swaync waits for its scripts, and swaync-client needs
 # swaync to answer, so asking it from the foreground would deadlock.
+#
+# omen-kbd: the not-in-DND branch also tells the keyboard daemon about the notification, so the
+# keyboard flashes. The daemon decides the rest (low urgency and the focused app's own
+# notifications are skipped). Full path because ~/.local/bin is not on the PATH of what
+# Hyprland starts; the flash runs detached before paplay, so neither waits for the other.
 
-( [ "$(swaync-client -D -sw 2>/dev/null)" = true ] ||
-    paplay /usr/share/sounds/freedesktop/stereo/message.oga ) >/dev/null 2>&1 &
+( [ "$(swaync-client -D -sw 2>/dev/null)" = true ] || {
+    ~/.local/bin/omen-kbd notify --app "$SWAYNC_APP_NAME" \
+        --desktop-entry "$SWAYNC_DESKTOP_ENTRY" --urgency "${SWAYNC_URGENCY:-normal}" &
+    paplay /usr/share/sounds/freedesktop/stereo/message.oga
+} ) >/dev/null 2>&1 &

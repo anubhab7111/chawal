@@ -1,0 +1,47 @@
+{
+  "_comment": "Sakshi config. Remove a key to get its default back. Times are 24h HH:MM. Apply edits with: sakshictl reload",
+
+  "active_pack": "",
+  "packs_dir": "",
+  "history_size": 15,
+
+  "backend": "auto",
+  "corner": "bottom-right",
+  "monitor": "focused",
+  "slide_axis": "horizontal",
+  "edge_margin_x": 24,
+  "edge_margin_y": 0,
+  "mirror_on_left": false,
+  "slide_in_ms": 450,
+  "slide_out_ms": 350,
+  "overshoot": 1.4,
+
+  "typewriter_ms": 35,
+  "hold_base_ms": 2500,
+  "hold_per_char_ms": 60,
+  "bubble_max_width": 300,
+  "font_family": "",
+  "font_size": 13,
+  "bubble_color": "#fffaf5",
+  "bubble_style": "pixel",
+  "bubble_border": "#1c1418",
+  "text_color": "#3d2b33",
+
+  "greet_on_startup": true,
+  "overlap_policy": "queue",
+  "dnd": { "skip_when_fullscreen": true, "policy": "queue", "queue_max_age_min": 30 },
+
+  "schedule": {
+    "min_gap_min": 3,
+    "startup_fallback": "checkin",
+    "slots": [
+      { "id": "morning",    "trigger": "morning",      "from": "07:30", "to": "10:00" },
+      { "id": "lunch",      "trigger": "lunch_dinner", "from": "13:30", "to": "14:30" },
+      { "id": "dinner",     "trigger": "lunch_dinner", "from": "20:30", "to": "21:30" },
+      { "id": "late_night", "trigger": "late_night",   "from": "01:00", "to": "05:00", "repeat_min": 30 }
+    ],
+    "random": { "triggers": ["checkin", "affection", "scold_tease"], "min_interval_min": 60, "max_interval_min": 150, "quiet_after_any_min": 20 },
+    "break":  { "trigger": "break_water", "active_min": 90, "reset_after_idle_min": 5 },
+    "resume": { "idle_threshold_min": 20, "triggers": ["checkin", "affection"] }
+  }
+}

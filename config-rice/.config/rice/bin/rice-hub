@@ -48,7 +48,7 @@ done
 export RICE_PRE
 
 exec rofi -show "$tab" \
-    -modes "drun,windows:$BIN/rice-windows,clip:$BIN/rice-clip" \
+    -modes "drun,windows:$BIN/rice-windows" \
     -kb-remove-word-forward "Control+Alt+d" \
     -kb-custom-1 "Alt+1,Control+Delete" \
     -kb-custom-2 "Alt+2,Control+Shift+Delete" \

@@ -33,12 +33,24 @@
       "run-on": "receive"
     }
   },
-  "widgets": ["title", "notifications"],
+  "widgets": ["title", "buttons-grid", "notifications"],
   "widget-config": {
     "title": {
       "text": "Notifications",
       "clear-all-button": true,
       "button-text": "Clear"
+    },
+    "buttons-grid": {
+      "buttons-per-row": 1,
+      "actions": [
+        {
+          "label": "󰋑  Sakshi",
+          "type": "toggle",
+          "active": true,
+          "command": "sh -c '( [ \"$SWAYNC_TOGGLE_STATE\" = true ] && ~/.local/bin/sakshictl power on || ~/.local/bin/sakshictl power off ) >/dev/null 2>&1 &'",
+          "update-command": "sh -c '~/.local/bin/sakshictl power status'"
+        }
+      ]
     }
   },
   "relative-timestamps": true,

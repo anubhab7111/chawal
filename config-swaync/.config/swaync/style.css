@@ -227,3 +227,29 @@
     font-weight: 800;
     opacity: 1;
 }
+
+/* ---- Sakshi on/off: the buttons-grid toggle under the title (~/Documents/her) ---- */
+/* Off: a glass tile like the cards; on: a pill in the theme's pink -> mauve. */
+.control-center .widget-buttons-grid {
+    margin: 0px 0px 10px 0px;
+}
+
+.widget-buttons-grid flowboxchild > button {
+    background-image: none;
+    background-color: @glass_nc_tile;
+    color: @subtext0;
+    border: 1px solid alpha(@text, 0.12);
+    border-radius: 12px;
+    padding: 6px 14px;
+    font-weight: 800;
+}
+
+.widget-buttons-grid flowboxchild > button:hover {
+    background-color: alpha(@text, 0.08);
+}
+
+.widget-buttons-grid flowboxchild > button.toggle:checked {
+    background-image: linear-gradient(135deg, @pink, @mauve);
+    color: @pill_fg;
+    border-color: transparent;
+}

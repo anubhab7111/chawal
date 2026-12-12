@@ -8,6 +8,9 @@ rice.corners = {
 		top_right = function()
 			hl.exec_cmd("~/.config/eww/scripts/qs-ctl toggle")
 		end,
+		bottom_left = function() -- Sakshi; --if-idle: nothing while she's already out
+			hl.exec_cmd("~/.local/bin/sakshictl summon --if-idle")
+		end,
 	},
 }
 
@@ -29,7 +32,11 @@ local function corner_at(pos, m)
 	local scale = m.scale or 1
 	local w = m.width / scale
 	local lx, ly = pos.x - m.x, pos.y - m.y
+	local h = m.height / scale
 	local s = rice.corners.size
+	if ly >= h - s then
+		return lx < s and "bottom_left" or nil
+	end
 	if ly >= s then
 		return nil
 	end

@@ -1,0 +1,229 @@
+/* swaync, in the Waybar glass style. Colours come from the theme slot
+   (colors.css -> ~/.config/theming/current/waybar-colors.css, set up by
+   rice-theme), so switching themes re-colours it. */
+@import url("colors.css");
+
+* {
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 13px;
+}
+
+/* ---- popup notifications ---- */
+.notification-row {
+    outline: none;
+    background: transparent;
+}
+
+.notification-row:focus,
+.notification-row:hover {
+    background: transparent;
+}
+
+/* Flat glass: a translucent fill with a thin light edge (no gradient: one under
+   the fill would show through it); critical gets a solid red edge.
+   Blur: Hyprland's layer rule (rules.lua). GTK 4.24 (swaync 0.12 is GTK4) would
+   otherwise send Hyprland its own blur region (ext-background-effect), built
+   from backdrop-filter nodes, and Hyprland 0.56 trusts that over the rule. The
+   toasts can't use it: swaync draws each one inside opacity wrappers (fade-in,
+   swipe to dismiss), which hide the backdrop, so their region comes out empty.
+   autostart.lua (and, for D-Bus activation, the swaync.service drop-in in
+   config-systemd) starts swaync with GDK_WAYLAND_DISABLE=
+   ext_background_effect_manager_v1, and the layer rules blur both windows. */
+.notification {
+    background-color: @glass_pop;
+    color: @text;
+    border: 1px solid alpha(@text, 0.18);
+    border-radius: 14px;
+    margin: 6px 12px;
+    padding: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.notification.critical {
+    border: 2px solid @red;
+}
+
+.notification-content {
+    background: transparent;
+    padding: 10px;
+    border-radius: 14px;
+}
+
+.summary {
+    font-weight: 800;
+    color: @text;
+}
+
+.time {
+    color: @overlay1;
+}
+
+.body {
+    color: @subtext1;
+}
+
+.close-button {
+    background: @surface1;
+    color: @text;
+    border-radius: 50%;
+    padding: 0;
+    margin: 6px;
+    min-width: 22px;
+    min-height: 22px;
+}
+
+.close-button:hover {
+    background: @red;
+    color: @base;
+}
+
+.notification-action {
+    background-image: linear-gradient(135deg, @pill_network_1, @pill_network_2);
+    color: @pill_fg;
+    font-weight: 800;
+    border-radius: 10px;
+    margin: 4px;
+}
+
+.notification-action:hover {
+    background-image: linear-gradient(135deg, @pill_theme_1, @pill_theme_2);
+}
+
+.inline-reply-entry {
+    background: @surface0;
+    color: @text;
+    border-radius: 10px;
+}
+
+/* ---- control center (the list under the quick-settings card) ---- */
+/* The same flat glass as the quick-settings card above it. */
+.control-center {
+    /* Fallback for a swaync started without GDK_WAYLAND_DISABLE (by hand from
+       a terminal, say): then GTK's region is what Hyprland blurs, and this box
+       is in it. See .notification. */
+    backdrop-filter: blur(20px);
+    background-color: @glass_nc;
+    color: @text;
+    border: 1px solid alpha(@text, 0.18);
+    border-radius: 14px;
+    padding: 9px 11px 11px 11px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* GTK paints a grey box behind the focused / hovered row; the cards are the rows */
+.control-center .control-center-list,
+.control-center .control-center-list row,
+.control-center .control-center-list row:focus,
+.control-center .control-center-list row:hover,
+.control-center .control-center-list row:selected,
+.control-center .notification-row,
+.control-center .notification-row:focus,
+.control-center .notification-row:hover,
+.control-center .notification-row:selected {
+    background: transparent;
+    outline: none;
+    box-shadow: none;
+}
+
+.widget-title {
+    margin: 4px 4px 10px 4px;
+}
+
+.widget-title > label {
+    color: @text;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.widget-title > button {
+    background-image: linear-gradient(135deg, @pill_network_1, @pill_network_2);
+    color: @pill_fg;
+    font-weight: 800;
+    border-radius: 14px;
+    padding: 2px 14px;
+}
+
+.widget-title > button:hover {
+    background-image: linear-gradient(135deg, @pill_theme_1, @pill_theme_2);
+}
+
+/* the default stylesheet gives every .widget 8px margin and 8px padding: that was the
+   16px gap that kept the cards narrow */
+.control-center .widget {
+    margin: 0px;
+    padding: 0px;
+}
+
+/* the cards use the panel's full width and the quick-settings tile look */
+.control-center scrolledwindow,
+.control-center .control-center-list {
+    margin: 0px;
+    padding: 0px;
+}
+
+.control-center row,
+.control-center .notification-row {
+    padding: 0px;
+    margin: 0px;
+    min-height: 0px;
+}
+
+.control-center .notification-row .notification-background {
+    margin: 0px;
+    padding: 3px 0px;
+}
+
+/* the reset above also stripped the header's spacing: put it back */
+.control-center .widget-title {
+    margin: 2px 4px 10px 4px;
+}
+
+/* Inside the panel the cards are glass tiles; critical keeps its red ring */
+.control-center .notification-row .notification {
+    margin: 0px;
+    background-image: none;
+    background-color: @glass_nc_tile;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+}
+
+.control-center .notification-row .notification.critical {
+    border-color: @red;
+}
+
+.control-center .notification-row .notification .notification-default-action:hover {
+    background-color: alpha(@text, 0.06);
+}
+
+.control-center .notification-row .notification .notification-content {
+    padding: 10px 12px;
+}
+
+.control-center .notification-row .notification .summary {
+    font-size: 13px;
+}
+
+.control-center .notification-row .notification .time {
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 10px;
+}
+
+.control-center .notification-row .notification .body {
+    font-size: 12px;
+}
+
+.control-center .notification-row .notification .image {
+    min-width: 40px;
+    min-height: 40px;
+    margin-right: 10px;
+    border-radius: 10px;
+}
+
+.control-center .control-center-list-placeholder {
+    color: @overlay1;
+    font-size: 14px;
+    font-weight: 800;
+    opacity: 1;
+}

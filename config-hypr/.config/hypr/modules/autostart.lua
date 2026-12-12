@@ -23,6 +23,8 @@ local commands = {
 	"wl-paste --type text --watch cliphist store",
 	"wl-paste --type image --watch cliphist store",
 	"systemctl --user start omen-kbd.service",
+	"wayvnc 100.96.248.120 5900",
+	"~/.local/bin/sakshi", -- Sakshi companion (~/Documents/her)
 }
 
 hl.on("hyprland.start", function()

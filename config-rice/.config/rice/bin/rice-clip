@@ -18,7 +18,9 @@ if [ -z "${ROFI_RETV:-}" ]; then
         -kb-remove-word-forward "Control+Alt+d" \
         -kb-custom-1 "Control+Delete" \
         -kb-custom-2 "Control+Shift+Delete" \
-        -theme-str 'element-icon { size: 48px; } element-text { markup: true; } window { width: 600px; }'
+            -theme-str 'window { width: 900px; } element-text { markup: true; }'
+
+        # -theme-str 'element-icon { size: 48px; } element-text { markup: true; } window { width: 600px; }'
 fi
 
 # Hub launch: rice-hub already ran this tab (in parallel with the others) and

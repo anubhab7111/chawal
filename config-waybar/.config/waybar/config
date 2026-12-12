@@ -17,6 +17,7 @@
   ],
   "modules-right": [
     // "custom/kbd",
+    // "tray",
     "battery",
     "bluetooth",
     "network",
@@ -24,6 +25,15 @@
     "custom/gamemode"
     // "custom/power-menu"
   ],
+  "tray": {
+    "icon-size": 20,
+    "spacing": 8,
+    // already covered by the network / bluetooth pills (the applets still run as agents)
+    "icons": {
+      "nm-applet": false,
+      "blueman": false
+    }
+  },
   "hyprland/workspaces": {
     "on-click": "activate",
     "active-only": false,
