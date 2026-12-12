@@ -24,6 +24,9 @@ case "\$*" in
 "radio wifi") cat "$T/wifi" ;;
 "radio wifi on") echo enabled >"$T/wifi" ;;
 "radio wifi off") echo disabled >"$T/wifi" ;;
+"-t -f UUID,TYPE connection show") echo "u-home:802-11-wireless" ;;
+*"802-11-wireless.ssid connection show u-home")
+    printf '%s\n' connection.uuid:u-home connection.interface-name: connection.timestamp:1 802-11-wireless.ssid:Home ;;
 "-t -f IN-USE,SIGNAL,SECURITY,SSID device wifi list --rescan no") echo "*:80:WPA2:Home" ;;
 esac
 EOF
@@ -72,7 +75,7 @@ run 10 rice-net
 ok "Alt+1 powers Wi-Fi on"         has "nmcli radio wifi on"
 ok "and unblocks rfkill"           has "rfkill unblock wifi"
 run 11 rice-net Home
-ok "Alt+2 forgets the network"     has "nmcli connection delete id Home"
+ok "Alt+2 forgets the network"     has "nmcli connection delete uuid u-home"
 run 12 rice-net
 ok "Alt+3 rescans Wi-Fi"           has "nmcli device wifi rescan"
 

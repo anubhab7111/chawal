@@ -45,7 +45,33 @@ if [ "${ROFI_RETV:-}" = 0 ] && [ -n "${RICE_PRE:-}" ]; then
     done
 fi
 
-known() { nmcli -t -f NAME connection show | grep -qxF -- "$1"; }
+# Saved Wi-Fi profiles, newest first: TIMESTAMP, USABLE (1/0), UUID, SSID, tab
+# separated. Always go from SSID to UUID through this: a profile's name is not
+# its SSID (NetworkManager calls the second one "Home 1"), and a profile pinned
+# to an interface name that is gone (wlp0s20f3 became wlan0) can never activate,
+# so it is not USABLE. One nmcli call reads every profile.
+profiles() {
+    local -a ids
+    mapfile -t ids < <(nmcli -t -f UUID,TYPE connection show 2>/dev/null | sed -n 's/:802-11-wireless$//p')
+    ((${#ids[@]})) || return 0
+    awk '
+        { i = index($0, ":"); key = substr($0, 1, i - 1); val = substr($0, i + 1) }
+        FILENAME == ARGV[1] { if (val == "wifi") dev[key]; next }
+        key == "connection.uuid" { uuid = val }
+        key == "connection.interface-name" { usable = (val == "" || val in dev) }
+        key == "connection.timestamp" { ts = val }
+        key == "802-11-wireless.ssid" { printf "%s\t%d\t%s\t%s\n", ts, usable, uuid, val }
+    ' <(nmcli -t -f DEVICE,TYPE device 2>/dev/null) \
+        <(nmcli -t -e no -f connection.uuid,connection.interface-name,connection.timestamp,802-11-wireless.ssid \
+            connection show "${ids[@]}" 2>/dev/null) | sort -t$'\t' -k1,1nr
+}
+
+each_profile() { # ACTION SSID: nmcli connection ACTION, on every profile of SSID
+    local uuid name
+    while IFS=$'\t' read -r _ _ uuid name; do
+        [ "$name" != "$2" ] || nmcli connection "$1" uuid "$uuid" >/dev/null 2>&1 </dev/null || true
+    done < <(profiles)
+}
 
 power_toggle() {
     if [ "$(nmcli radio wifi 2>/dev/null)" = enabled ]; then
@@ -68,13 +94,13 @@ bars() { # signal 0-100, result variable name -> 󰤯󰤟󰤢󰤥󰤨 (no subshe
 }
 
 list() {
-    local lock_g=$'\U000F033E' saved_g=$'\U000F0E1A' use ssid sig sec glyph name tags dir
-    # three independent nmcli calls (each ~25 ms): run them side by side.
+    local lock_g=$'\U000F033E' saved_g=$'\U000F0E1A' use ssid sig sec glyph tags dir usable
+    # independent nmcli calls (each ~25 ms): run them side by side.
     # --rescan no: the default rescans when the last scan is over 30 s old and
     # waits for it, which stalled the whole hub for seconds; Alt+3 rescans.
     dir=$(mktemp -d)
     nmcli radio wifi >"$dir/radio" 2>/dev/null &
-    nmcli -t -f NAME connection show >"$dir/saved" 2>/dev/null &
+    profiles >"$dir/saved" &
     nmcli -t -f IN-USE,SIGNAL,SECURITY,SSID device wifi list --rescan no >"$dir/list" 2>/dev/null &
     wait
     printf '\0prompt\x1f%s\n' $'\U000F05A9  Wi-Fi'
@@ -86,7 +112,9 @@ list() {
     fi
     # saved profiles, read once (a lookup per network would fork nmcli per row)
     local -A saved=()
-    while IFS= read -r name; do saved[$name]=1; done <"$dir/saved"
+    while IFS=$'\t' read -r _ usable _ ssid; do
+        [ "$usable" = 0 ] || saved[$ssid]=1
+    done <"$dir/saved"
     # one row per SSID, keeping the AP in use (else the strongest); in-use first, then strongest
     sort -t: -k1,1r -k2,2nr "$dir/list" | awk -F: '$4 != "" && !seen[$4]++' |
         while IFS=: read -r use sig sec ssid; do
@@ -104,11 +132,14 @@ list() {
 active_ssid() { nmcli -t -f ACTIVE,SSID device wifi list --rescan no | awk -F: '$1 == "yes" { print $2; exit }'; }
 
 pick() {
-    local ssid=$ROFI_INFO sec
+    local ssid=$ROFI_INFO sec uuid
     if [ "$ssid" = "$(active_ssid)" ]; then
-        nmcli connection down id "$ssid" >/dev/null 2>&1 || true
-    elif known "$ssid"; then
-        timeout 12 nmcli connection up id "$ssid" >/dev/null 2>&1 ||
+        each_profile down "$ssid" # the ones not in use just refuse
+        return 0
+    fi
+    uuid=$(profiles | SSID=$ssid awk -F'\t' '$2 && $4 == ENVIRON["SSID"] && !n++ { print $3 }')
+    if [ -n "$uuid" ]; then
+        timeout 12 nmcli connection up uuid "$uuid" >/dev/null 2>&1 ||
             notify-send -u critical -i network-error "Wi-Fi" "Could not connect to $ssid"
     else
         sec=$(nmcli -t -f SSID,SECURITY device wifi list --rescan no | awk -F: -v s="$ssid" '$1 == s { print $2; exit }')
@@ -126,7 +157,7 @@ pick() {
 case $ROFI_RETV in
 1) [ -n "${ROFI_INFO:-}" ] && pick ;;
 10) power_toggle ;;
-11) [ -n "${ROFI_INFO:-}" ] && nmcli connection delete id "$ROFI_INFO" >/dev/null 2>&1 || true ;;
+11) [ -n "${ROFI_INFO:-}" ] && each_profile delete "$ROFI_INFO" ;;
 12)
     nmcli device wifi rescan >/dev/null 2>&1 || true
     sleep 2
