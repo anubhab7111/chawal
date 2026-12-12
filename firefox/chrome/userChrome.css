@@ -37,3 +37,26 @@ html|body {
 #tabbrowser-tabpanels {
   border-radius: 16px !important;
 }
+
+/* Firefox 162 locks the Nova redesign on (browser.nova.enabled), which turns
+   buttons, tabs, the address bar and inputs into pills. These are the
+   pre-Nova corner radii. */
+:root {
+  --border-radius-xsmall: 2px !important;
+  --border-radius-small: 4px !important;
+  --border-radius-medium: 8px !important;
+  --button-border-radius: var(--border-radius-medium) !important;
+  --input-border-radius: var(--border-radius-medium) !important;
+  --input-search-border-radius: var(--border-radius-medium) !important;
+  --popup-border-radius: var(--border-radius-medium) !important;
+  --panel-menuitem-border-radius: var(--border-radius-small) !important;
+}
+
+#urlbar {
+  --urlbarview-border-radius: calc(var(--button-border-radius) + 2px) !important;
+}
+
+/* The open dropdown adds its overhang to the radius; keep it the same. */
+#urlbar .urlbar-background {
+  border-radius: var(--urlbarview-border-radius) !important;
+}
