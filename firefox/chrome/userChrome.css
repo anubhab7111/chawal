@@ -45,6 +45,7 @@ html|body {
   --border-radius-xsmall: 2px !important;
   --border-radius-small: 4px !important;
   --border-radius-medium: 8px !important;
+  --border-radius-xlarge: var(--border-radius-medium) !important;
   --button-border-radius: var(--border-radius-medium) !important;
   --input-border-radius: var(--border-radius-medium) !important;
   --input-search-border-radius: var(--border-radius-medium) !important;
@@ -59,4 +60,8 @@ html|body {
 /* The open dropdown adds its overhang to the radius; keep it the same. */
 #urlbar .urlbar-background {
   border-radius: var(--urlbarview-border-radius) !important;
+}
+
+.findbar-textbox {
+  border-radius: var(--border-radius-small) !important;
 }
